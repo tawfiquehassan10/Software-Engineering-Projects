@@ -1,0 +1,17 @@
+# Tawfique Hassan: software engineering projects
+
+**Portfolio:** https://tawfiquenoob.github.io/Software-Engineering-Projects/
+
+| Where | What |
+| --- | --- |
+| [`2027 Projects/`](2027%20Projects) | Current projects, one folder each |
+| [`content.js`](content.js) | All the portfolio's text, links, projects and video/graphics entries |
+| [`media/`](media) | Videos, images and CV used by the portfolio |
+| [`assets/`](assets) | The portfolio's styles and scripts |
+
+## Adding to the portfolio
+
+- **A project:** make a folder in `2027 Projects/`, then add an entry at the top of `projects` in `content.js`.
+- **A video or graphic:** add an entry to `work` in `content.js`. Use a YouTube ID for long videos, because GitHub rejects files over 100 MB.
+
+The site is plain HTML, CSS and JavaScript with no build step.
