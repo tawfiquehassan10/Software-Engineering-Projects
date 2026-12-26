@@ -1,0 +1,13 @@
+# Module 1: feature store and data feeder
+duckdb>=2.0,<3
+pandas>=3.1,<4
+numpy>=2.4,<3
+pyarrow>=27
+yfinance>=1.9
+exchange_calendars>=4.13
+python-dotenv>=1.2
+requests>=2.34
+tzdata
+# Tests
+pytest>=9.2
+pytest-xdist>=3.9

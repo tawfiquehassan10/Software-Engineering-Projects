@@ -1,0 +1,4 @@
+-r requirements-core.txt
+# Module 4: dashboard
+streamlit
+plotly

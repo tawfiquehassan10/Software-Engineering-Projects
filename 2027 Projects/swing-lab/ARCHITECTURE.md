@@ -1,0 +1,159 @@
+# Swing Lab architecture
+
+A local research and grading tool for 3 to 30 day swing trades in US technology, semiconductor and energy stocks. It runs on Windows and opens in a browser. For any ticker it answers: *how strong is this setup right now, what is the evidence, and where is it wrong?*
+
+It does not predict prices, and it never places orders. It is for research and education, not financial advice.
+
+## Principles
+
+1. **No invented numbers.** Every price, level and average is calculated from stored market data. Every catalyst has a source and a date. If something is missing, the report says "missing".
+2. **Rules decide the grade.** The same data always gives the same grade, and each grade lists the evidence behind it.
+3. **Point in time.** Each report shows when its data was current, and past grades use only what was knowable then.
+4. **"Hold" is a real answer.** Mixed evidence or poor risk-to-reward is never dressed up as a Buy.
+
+## How it flows
+
+```
+ ticker ──> validate ──> live prices (Alpaca, else Yahoo) ──> clean ──> 8 timeframes     Module 1
+                                                                          │
+              ┌───────────────────────────────────────────────────────────┤
+              v                                                           v
+   market regime (QQQ, SMH, XLE)                 patterns, levels, trend, momentum, volume   Module 2
+              │                                                           │
+              │        earnings, news, analyst changes, FOMC and CPI      │
+              │                             │                             │
+              └──────────────> grading rules and trade setup <────────────┘          Module 3
+                                            v
+              report ──> dashboard ──> saved grades ──> how did they turn out?       Module 4
+```
+
+| Folder | Holds |
+| --- | --- |
+| `data/` | Calendar, price sources, cleaning, store, resampling |
+| `features/` | Regime, patterns, levels, momentum, volume |
+| `research/` | Earnings, news and macro events |
+| `grading/` | Scoring rules, trade setup, report |
+| `backtest/` | Track record of the technical grade |
+| `app/` | Browser dashboard |
+| `tests/` | Tests, led by the lookahead suite |
+| `storage/` | Local database and Parquet files (not committed) |
+
+## Module 1: data
+
+### Two base series, eight timeframes
+
+| Timeframe | Built from | One bar is |
+| --- | --- | --- |
+| `6h` | hourly | 03:30-09:30, 09:30-15:30 or 15:30-21:30 New York time |
+| `12h` | hourly | 09:30-21:30 (day and after-hours) or 21:30-09:30 (pre-market) |
+| `1d` | daily | one regular session |
+| `3d` `5d` `12d` | daily | that many consecutive sessions |
+| `1mo` `6mo` | daily | calendar month, calendar half-year |
+
+- **Why 09:30 anchors.** Midnight-anchored bars mix pre-market with the open. Anchoring at the open means no hourly bar crosses a boundary and no bar mixes two trading days. On early-close days the last after-hours hour can overrun 15:30; the bar's `available_at` moves later to match.
+- **Why session counts are fixed.** The 3, 5 and 12 session grids are counted from 1980 for every ticker, so bars line up across stocks and never shift when more history is loaded. `5d` is five sessions, which is not always Monday to Friday.
+- **Holidays and early closes** come from the NYSE calendar, not from gaps in the data.
+
+### The no-lookahead contract
+
+Every bar carries `available_at`, the first moment it could have been known: the end of its window, or 15 minutes after the close for daily data. Reading "as of" time t returns only bars with `available_at <= t`. A bar still forming is never returned unless asked for, and is then rebuilt from base data known at t.
+
+The tests check this four ways for all 8 timeframes:
+
+1. **Truncation:** cutting the data at t and rebuilding equals filtering the full result at t.
+2. **Poison:** corrupting everything after t changes nothing known at t.
+3. **Independent rebuild:** a slow, separately written implementation gives the same bars.
+4. **Test the tests:** deliberately leaky versions must be caught.
+
+### Traps in the data, and what happens
+
+| Trap | Handling |
+| --- | --- |
+| Yahoo after-hours bars have no volume, and their highs and lows are not reliable or split-adjusted | Highs and lows ignored; prices more than about 42% above or 30% below the last regular close rejected |
+| Yahoo after-hours quotes sometimes jump 15-35% for one hour, then vanish | A jump inside a no-volume hour is held back. If it is real, the next hour opens there and it is accepted, at most an hour late |
+| A split makes new rows disagree with stored ones | Detected from overlapping rows; stored history rescaled in the same transaction |
+| Dividend-adjusted prices rewrite the past at each payment | Not used. Prices are split-adjusted only; dividends are stored separately |
+| Today's bar is still moving | Not stored until complete |
+| The same rows are fetched twice | Primary key on ticker, series and time; updates replace, never append |
+| Yahoo keeps about 3 years of hourly data | Stored rows are kept, so history grows from the first day of use. Alpaca extends it further back |
+
+### Known limits
+
+- Yahoo is unofficial and can change without notice. Alpaca support is tested against simulated responses until real keys are added.
+- Sources correct old bars. The store keeps the latest version, so it is point-in-time for *availability*, not for *later corrections*.
+- `6mo` gives two bars a year. It is background context only.
+
+## Module 2: chart evidence (planned)
+
+- **Trend and structure.** Daily is the main timeframe, `5d` gives the bigger picture and `6h` the entry. Price against the 21 EMA, 50 SMA and 200 SMA, and the sequence of swing highs and lows.
+- **Patterns.** Bull flag, cup and handle, ascending triangle, double bottom, head and shoulders, breakdown retest, range. Each is defined in measurable terms, and reported with its stage (forming, breaking out, retesting) and how well it fits. No fit means "no clear pattern".
+- **Key levels.** Support and resistance from clustered swing points, with the number of touches.
+- **Momentum and volume.** RSI and divergence, MACD, volume on up days against down days, strength relative to QQQ and XLK.
+- **Regime.** Bull, Bear or Sideways from QQQ, SMH and XLE, using moving averages, drawdown and volatility.
+- **Swing points are the classic leak.** A swing high is only known after later bars confirm it, so each is dated by its confirmation.
+
+## Module 3: research and grading (planned)
+
+### Catalysts, without a paid service
+
+| Evidence | Source |
+| --- | --- |
+| Earnings date, analyst changes, headlines | Yahoo Finance |
+| Company filings | SEC EDGAR |
+| FOMC and CPI dates | Federal Reserve and Bureau of Labor Statistics calendars |
+
+Each item keeps its link, its date and when it was fetched. Headlines are shown and tagged by topic. Their tone is not scored by keyword matching, which is unreliable; only checkable facts, such as an earnings date or a rating change, move the grade.
+
+**Optional AI summary.** With an API key, a language model can read the collected items and write the narrative. It receives only the gathered evidence, cannot change the grade, and any number in its text that is not in the evidence is rejected. The tool is complete without it.
+
+### Scoring
+
+Each pillar scores from -100 (bearish) to +100 (bullish).
+
+| Pillar | Weight |
+| --- | --- |
+| Chart pattern and market structure | 40% |
+| Momentum and volume | 25% |
+| Catalysts and risk events | 25% |
+| Risk-to-reward and execution | 10% |
+
+Then hard limits apply, whatever the score:
+
+| Condition | Effect |
+| --- | --- |
+| Risk-to-reward below 1:2 | No better than Hold |
+| Risk-to-reward below 1:2.5 | No better than Buy |
+| Earnings within 7 trading days | Gap risk flagged, no better than Buy |
+| No clear pattern, or no volume confirmation | No better than Buy |
+| Catalyst data missing | Shown as missing, counted as zero, no better than Buy |
+| Prices out of date | No grade |
+
+Strong Sell needs a confirmed downtrend, a failed retest of broken support and a negative catalyst. Without all three, the worst grade is Sell.
+
+**Confidence (1 to 10)** measures how complete the evidence is and how well the pillars agree. It is not a probability of profit, and the report says so.
+
+**Trade setup.** The stop goes where the pattern is proven wrong, with an ATR margin. Targets come from earlier resistance or a measured move. Risk-to-reward is worked out from the entry zone's worse edge.
+
+### Report
+
+Grade, confidence and horizon; summary; pattern and technical breakdown; catalysts and risks with sources; entry zone, stop, targets and risk-to-reward; data time; disclaimer.
+
+## Module 4: dashboard and track record (planned)
+
+Streamlit, in four pages:
+
+1. **Watchlist:** every stock ranked by grade, with the market regime on top.
+2. **Report:** the full analysis beside a chart with the levels drawn on it.
+3. **Track record:** how each grade turned out after 5, 10 and 20 sessions, against simply holding QQQ.
+4. **Ticker feeder:** add stocks and check data health.
+
+### Checking whether the grades mean anything
+
+- The technical pillars are replayed over history with slippage and commission: win rate, profit factor, drawdown and Sharpe ratio.
+- **Catalysts cannot be replayed fairly**, because there is no record of what was known on each past day. Backtests cover the technical part only and are labelled that way.
+- From day one, every live grade is saved with its evidence and never edited. That becomes the real track record.
+- The stock list is hindsight: names were picked partly because they already rose. Results are always shown next to buying and holding the same list.
+
+## What was left out, and why
+
+Price-prediction models were dropped. A few dozen related stocks are little evidence for a trustworthy forecast, and a wrong forecast with a precise score is worse than none. Fixed rules can be read, tested and argued with.
