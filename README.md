@@ -15,3 +15,11 @@
 - **A video or graphic:** add an entry to `work` in `content.js`. Use a YouTube ID for long videos, because GitHub rejects files over 100 MB.
 
 The site is plain HTML, CSS and JavaScript with no build step.
+
+## Publishing
+
+GitHub Pages serves the `gh-pages` branch, so push to both branches after committing:
+
+```
+git push origin main main:gh-pages
+```
