@@ -3,86 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tawfique Hassan | Software and AI engineering, video and graphics</title>
-<meta name="description" content="Tawfique Hassan's software engineering portfolio and video and graphics studio, side by side.">
+<title>Tawfique Hassan | Software and AI engineering</title>
+<meta name="description" content="Tawfique Hassan's software engineering portfolio and video and graphics portfolio.">
 <meta property="og:title" content="Tawfique Hassan">
-<meta property="og:description" content="Software and AI engineering on one side, video and graphics on the other.">
-<meta name="theme-color" content="#12262b">
+<meta property="og:description" content="Software and AI engineering, video and graphics.">
+<meta name="theme-color" content="#f8f2e6">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js', 'still'); if (location.hash === '#studio') document.documentElement.classList.add('studio');</script>
 </head>
-<body>
+<body data-side="software">
+<canvas id="backdrop" aria-hidden="true"></canvas>
 
-<nav class="bar" id="bar" aria-label="Switch portfolio">
-  <div class="switch">
-    <button type="button" data-side="engineering" aria-pressed="true"><span>Engineering</span></button>
-    <button type="button" data-side="studio" aria-pressed="false"><span>Studio</span></button>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#software">Tawfique <span>Hassan</span></a>
+    <nav aria-label="Main">
+      <a data-section="about" href="#software-about">About</a>
+      <a data-section="work" href="#software-work">Projects</a>
+      <a data-section="contact" href="#software-contact">Contact</a>
+      <a data-link="LinkedIn" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <button type="button" class="button switch" data-switch></button>
   </div>
-  <span class="grip" aria-hidden="true"></span>
-</nav>
+</header>
 
-<main>
-  <section class="side engineering" id="side-engineering" aria-label="Software engineering portfolio">
-    <header class="hero">
-      <h1>Tawfique<br>Hassan</h1>
-      <p class="lead">Software engineer, building towards AI engineering.</p>
-      <p class="hint">Drag the bar, or press Studio, to see my video and graphics work.</p>
-    </header>
+<main id="stage"></main>
 
-    <section class="block">
-      <h2>Projects</h2>
-      <div id="projects"></div>
-    </section>
-
-    <section class="block">
-      <h2>Focus</h2>
-      <dl class="focus" id="focus"></dl>
-    </section>
-
-    <footer class="block contact">
-      <h2>Contact</h2>
-      <ul class="links" data-links></ul>
-    </footer>
-  </section>
-
-  <section class="side studio-side" id="side-studio" aria-label="Video and graphics portfolio">
-    <header class="hero">
-      <p class="h1" role="heading" aria-level="1">Tawfique<br>Hassan</p>
-      <p class="lead">Video and graphics.</p>
-      <p class="hint">Drag the bar back, or press Engineering, for the software side.</p>
-    </header>
-
-    <section class="block">
-      <h2>Site ident</h2>
-      <figure class="ident">
-        <canvas id="ident" width="1280" height="720" role="img" aria-label="Looping animation: a black bar sweeps across the frame, turning rows of lines into circles and back"></canvas>
-        <div class="transport">
-          <button type="button" id="play">Pause</button>
-          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the animation">
-          <output id="clock">0.0 s</output>
-        </div>
-        <figcaption>An eight-second loop drawn in code for this site. Scrub it.</figcaption>
-      </figure>
-    </section>
-
-    <section class="block">
-      <h2>Work</h2>
-      <div id="work"></div>
-    </section>
-
-    <footer class="block contact">
-      <h2>Contact</h2>
-      <ul class="links" data-links></ul>
-    </footer>
-  </section>
-</main>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
 
 <script src="content.js"></script>
+<script src="assets/folds.js"></script>
 <script src="assets/main.js"></script>
-<script src="assets/ident.js"></script>
 </body>
 </html>

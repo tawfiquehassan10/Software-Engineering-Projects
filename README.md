@@ -11,8 +11,8 @@
 
 ## Adding to the portfolio
 
-- **A project:** make a folder in `2027 Projects/`, then add an entry at the top of `projects` in `content.js`.
-- **A video or graphic:** add an entry to `work` in `content.js`. Use a YouTube ID for long videos, because GitHub rejects files over 100 MB.
+- **A project:** make a folder in `2027 Projects/`, then replace one of the filler entries in `software.work` in `content.js`.
+- **A video or graphic:** replace a filler entry in `studio.work` in `content.js`. Use a YouTube ID for long videos, because GitHub rejects files over 100 MB.
 
 The site is plain HTML, CSS and JavaScript with no build step.
 
