@@ -1,10 +1,10 @@
 /* Soft 3D folds: a height field lit from the top left, drawn small and scaled up smoothly. */
 const PALETTES = {
-  software: [[206, 186, 152], [241, 231, 212], [255, 253, 247]], // shadow, middle, light
-  studio: [[214, 178, 154], [244, 228, 214], [255, 251, 246]]
+  software: [[222, 209, 184], [244, 237, 223], [255, 254, 249]], // shadow, middle, light
+  studio: [[7, 8, 7], [16, 17, 15], [46, 49, 42]]
 };
 
-function drawFolds(canvas, { w, h, seed = 0, shift = 0, time = 0, scale = 2, depth = 1, blend = 0 }) {
+function drawFolds(canvas, { w, h, seed = 0, shift = 0, time = 0, scale = 2, depth = 1, side = 'software' }) {
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const ctx = canvas.getContext('2d');
@@ -16,7 +16,7 @@ function drawFolds(canvas, { w, h, seed = 0, shift = 0, time = 0, scale = 2, dep
     const q = u + .5 * Math.sin(v * 1.7 + seed + time) + .22 * Math.sin(u * 1.9 - v * 1.2 + seed * 2.3);
     field[y * W + x] = Math.sin(q * 2.6 + v * 1.5 + seed) + .5 * Math.sin(q * 1.3 - v * 2.4 + seed * 1.7 - time);
   }
-  const [dark, mid, light] = PALETTES.software.map((c, i) => c.map((n, j) => n + (PALETTES.studio[i][j] - n) * blend));
+  const [dark, mid, light] = PALETTES[side];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * W + x, k = .3 * depth / unit;
     const nx = -(field[i + 1] - field[i]) * k, ny = -(field[i + W] - field[i]) * k;
