@@ -1,1 +1,1 @@
-"""Earnings, news and macro events, each with a source and date (Module 3, not built yet)."""
+"""Catalysts: earnings, analyst changes, filings, headlines and macro dates, each with a source and date."""

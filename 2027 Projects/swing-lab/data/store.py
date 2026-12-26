@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS actions (
 CREATE TABLE IF NOT EXISTS ingests (
     ran_at TIMESTAMPTZ, ticker TEXT, base TEXT, source TEXT, added BIGINT, replaced BIGINT,
     rescaled DOUBLE, dropped TEXT);
+CREATE TABLE IF NOT EXISTS grades (
+    graded_at TIMESTAMPTZ, ticker TEXT, session DATE, rules TEXT, grade TEXT, score DOUBLE, confidence INTEGER,
+    close DOUBLE, detail TEXT, PRIMARY KEY (ticker, graded_at));
 """
 
 
@@ -106,6 +109,17 @@ class FeatureStore:
                 db.register("fresh", actions)
                 db.execute("INSERT INTO actions SELECT ?, ex_date, kind, value FROM fresh "
                            "ON CONFLICT DO UPDATE SET value=excluded.value", [ticker])
+
+    def save_grade(self, g, detail, now=None):
+        """Add a grade to the track record. Saved grades are never changed."""
+        now = now if now is not None else pd.Timestamp.now(tz="UTC")
+        with self.connect() as db:
+            db.execute("INSERT INTO grades VALUES (?::TIMESTAMPTZ,?,?::DATE,?,?,?,?,?,?)", [
+                now, g["ticker"], g["session"], g["rules"], g["grade"], g["score"], g["confidence"], g["close"], detail])
+
+    def grades(self) -> pd.DataFrame:
+        with self.connect() as db:
+            return db.execute("SELECT * FROM grades ORDER BY graded_at").df()
 
     def build_timeframes(self, ticker, now) -> dict:
         """Rebuild all eight Parquet files. Each is swapped in whole, so readers never see half a file."""

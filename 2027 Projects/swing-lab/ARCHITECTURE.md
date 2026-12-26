@@ -121,51 +121,71 @@ Shapes appear by chance about as often as in real markets. So a pattern is used 
 - Each pattern is tested on a hand-drawn example, through its stages, and against near-misses.
 - A stock split changes no conclusion.
 
-## Module 3: research and grading (planned)
+## Module 3: research and grading
+
+`python -m grading NVDA` refreshes prices, gathers catalysts and prints the full report. `--brief` prints one line per stock, best first. `--as-of 2025-04-10` gives the technical grade as it stood that day.
 
 ### Catalysts, without a paid service
 
-| Evidence | Source |
-| --- | --- |
-| Earnings date, analyst changes, headlines | Yahoo Finance |
-| Company filings | SEC EDGAR |
-| FOMC and CPI dates | Federal Reserve and Bureau of Labor Statistics calendars |
+| Evidence | Source | Scored? |
+| --- | --- | --- |
+| Next earnings date, confirmed or estimated | Yahoo Finance | No, it limits the grade |
+| Last earnings: result against estimates, and the next session's move against QQQ | Yahoo Finance, stored prices | Yes, for 60 days |
+| Analyst upgrades, downgrades and price targets | Yahoo Finance | Yes, for 30 days, one voice per firm |
+| Company filings | SEC filings through Yahoo Finance | Only a notice of a late financial report |
+| Fed rate decisions | Federal Reserve calendar | No, flagged when close |
+| US inflation reports (CPI) | Saved list in `research/cpi_dates.csv` | No, flagged when close |
+| Headlines | Yahoo Finance | Never. Shown with a link, for reading only |
 
-Each item keeps its link, its date and when it was fetched. Headlines are shown and tagged by topic. Their tone is not scored by keyword matching, which is unreliable; only checkable facts, such as an earnings date or a rating change, move the grade.
-
-**Optional AI summary.** With an API key, a language model can read the collected items and write the narrative. It receives only the gathered evidence, cannot change the grade, and any number in its text that is not in the evidence is rejected. The tool is complete without it.
+- Each section is fetched alone. If one fails, the report says it is missing and the grade cannot be Strong Buy.
+- The BLS website does not allow automated access, so the CPI dates are a saved list for 2027, each confirmed by at least three independent pages. Add new dates each year; the report says so when the list runs out.
+- There is no past version of the news, so `--as-of` grades leave catalysts out.
 
 ### Scoring
 
-Each pillar scores from -100 (bearish) to +100 (bullish).
+Each pillar scores from -100 (bearish) to +100 (bullish), and the report lists every point with its reason.
 
-| Pillar | Weight |
-| --- | --- |
-| Chart pattern and market structure (trend and levels first, pattern second) | 40% |
-| Momentum and volume | 25% |
-| Catalysts and risk events | 25% |
-| Risk-to-reward and execution | 10% |
+| Pillar | Weight | Made of |
+| --- | --- | --- |
+| Chart and structure | 40% | Daily trend 45, bigger picture 15, market regime 15, pattern up to 25 |
+| Momentum and volume | 25% | Volume 30, strength against QQQ 25, RSI 15, MACD 15, divergence 15 |
+| Catalysts | 25% | Analyst changes up to 30, targets 20, earnings result 15, reaction 25, late report -25 |
+| Risk-to-reward | 10% | 1:1.5 scores nothing, 1:3 is full marks |
+
+Total of +20 is Buy and +45 is Strong Buy; -20 is Sell and -45 is Strong Sell. **These points and cut-offs are judgement, not proven.** They were not tuned on past returns. Module 4 will show whether they mean anything.
 
 Then hard limits apply, whatever the score:
 
 | Condition | Effect |
 | --- | --- |
-| Risk-to-reward below 1:2 | No better than Hold |
+| Risk-to-reward below 1:2, or nowhere sensible for a stop | No better than Hold |
+| Daily trend is down | No better than Hold |
 | Risk-to-reward below 1:2.5 | No better than Buy |
+| Daily trend not clearly up, or market regime is Bear | No better than Buy |
 | Earnings within 7 trading days | Gap risk flagged, no better than Buy |
-| No clear pattern, or no volume confirmation | No better than Buy |
+| No clear bullish pattern, or no volume confirmation | No better than Buy |
+| Entry not ready yet | No better than Buy |
 | Catalyst data missing | Shown as missing, counted as zero, no better than Buy |
 | Prices out of date | No grade |
 
-Strong Sell needs a confirmed downtrend, a failed retest of broken support and a negative catalyst. Without all three, the worst grade is Sell.
+Strong Sell needs a confirmed downtrend, a failed retest of broken support and a negative catalyst. Without all three, the worst grade is Sell. A poor entry for a buyer is never by itself a reason to sell.
 
-**Confidence (1 to 10)** measures how complete the evidence is and how well the pillars agree. It is not a probability of profit, and the report says so.
+**Confidence (1 to 10)** measures how complete the evidence is and how well the pillars agree. It is not a chance of profit.
 
-**Trade setup.** The stop goes where the pattern is proven wrong, with an ATR margin. Targets come from earlier resistance or a measured move. Risk-to-reward is worked out from the entry zone's worse edge.
+### Trade setup
 
-### Report
+- **Entry** is at the trigger of a bullish pattern that is in play or close to it, otherwise just above the nearest support.
+- **Stop** goes where the idea is proven wrong, at least one ATR below the entry.
+- **Target 1** is the nearest resistance with two or more touches, the 52-week high, or the pattern's measured move, whichever comes first. Nothing beyond 6 ATRs is used, which is about as far as 30 sessions normally allow.
+- **Risk-to-reward** is measured to target 1 from the top of the entry zone, the least flattering way to count it.
 
-Grade, confidence and horizon; summary; pattern and technical breakdown; catalysts and risks with sources; entry zone, stop, targets and risk-to-reward; data time; disclaimer.
+### Saved grades
+
+Every live grade is stored with all its evidence and the version of the rules, and is never edited. This is the start of the real track record.
+
+### Possible later addition
+
+An AI-written summary, using an API key. It would receive only the gathered evidence, could not change the grade, and any number not in the evidence would be rejected. The tool is complete without it.
 
 ## Module 4: dashboard and track record (planned)
 
@@ -180,7 +200,7 @@ Streamlit, in four pages:
 
 - The technical pillars are replayed over history with slippage and commission: win rate, profit factor, drawdown and Sharpe ratio.
 - **Catalysts cannot be replayed fairly**, because there is no record of what was known on each past day. Backtests cover the technical part only and are labelled that way.
-- From day one, every live grade is saved with its evidence and never edited. That becomes the real track record.
+- Every live grade has been saved with its evidence since Module 3. That becomes the real track record.
 - The stock list is hindsight: names were picked partly because they already rose. Results are always shown next to buying and holding the same list.
 
 ## What was left out, and why
