@@ -1,6 +1,6 @@
 # Tawfique Hassan: software engineering projects
 
-**Portfolio:** https://tawfiquenoob.github.io/Software-Engineering-Projects/
+**Portfolio:** https://tawfiquehassan10.github.io/Software-Engineering-Projects/
 
 | Where | What |
 | --- | --- |

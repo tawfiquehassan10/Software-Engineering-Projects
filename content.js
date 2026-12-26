@@ -10,7 +10,7 @@ const CONTENT = {
   // Blank entries are not shown.
   links: {
     LinkedIn: "https://www.linkedin.com/",   // TODO: your profile address
-    GitHub: "https://github.com/tawfiquenoob",
+    GitHub: "https://github.com/tawfiquehassan10",
     Email: "",                               // "mailto:you@example.com"
     CV: ""                                   // put the PDF in media/ and write "media/cv.pdf"
   },
