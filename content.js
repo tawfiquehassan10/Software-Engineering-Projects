@@ -16,13 +16,9 @@ const CONTENT = {
   },
   photo: "",                                 // "media/photo.jpg"
 
-  // In headline and statement, {name} draws a shape and *words* take the accent colour.
-  // Shapes: ring, burst, flower, cross, pinwheel, dots, spark, quarters, petals
   software: {
-    role: "Software engineer",
-    headline: ["I build software. {ring}", "Next up: {burst}", "AI engineering*.* {flower}"],
-    intro: LOREM[0],
-    statement: "Lorem ipsum {burst} dolor sit *amet,* consectetur {spark} adipiscing elit {quarters} sed do *eiusmod*",
+    role: "Software engineering · AI engineering",
+    intro: [LOREM[0] + " " + LOREM[1], LOREM[2]],
     facts: [
       ["Education", "Lorem ipsum dolor", "Sit amet, consectetur"],
       ["Focus", "Adipiscing elit", "Sed do eiusmod tempor"],
@@ -45,10 +41,8 @@ const CONTENT = {
   },
 
   studio: {
-    role: "Video and graphics",
-    headline: ["Video that moves. {pinwheel}", "Graphics {petals}", "that stay put*.* {spark}"],
-    intro: LOREM[2],
-    statement: "Ut enim {flower} ad minim *veniam,* quis nostrud {dots} exercitation {cross} ullamco *laboris*",
+    role: "Video · Graphics",
+    intro: [LOREM[2] + " " + LOREM[0], LOREM[1]],
     facts: [
       ["Makes", "Lorem ipsum dolor", "Sit amet, consectetur"],
       ["Tools", "Adipiscing elit", "Sed do eiusmod tempor"],
