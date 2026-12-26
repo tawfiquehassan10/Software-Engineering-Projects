@@ -18,7 +18,9 @@ The site is plain HTML, CSS and JavaScript with no build step.
 
 ## Publishing
 
-GitHub Pages serves the `gh-pages` branch, so push to both branches after committing:
+GitHub Pages serves the `gh-pages` branch, so push to both branches after committing.
+
+First raise the `?v=` number on all three files in `index.html`. Browsers keep files for 10 minutes, and a new number makes them fetch the new version together.
 
 ```
 git push origin main main:gh-pages

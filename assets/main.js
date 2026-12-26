@@ -80,7 +80,7 @@ detail.addEventListener('click', e => { if (e.target === detail) detail.close();
 detail.addEventListener('close', () => detail.replaceChildren()); // stops any playing video
 
 const pages = Object.fromEntries(SIDES.map(s => [s, page(s)]));
-stage.append(...Object.values(pages));
+stage.replaceChildren(...Object.values(pages));
 document.querySelectorAll('[data-link]').forEach(a => {
   const href = CONTENT.links[a.dataset.link];
   href ? a.href = href : a.remove();
