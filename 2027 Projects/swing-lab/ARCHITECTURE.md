@@ -83,14 +83,43 @@ The tests check this four ways for all 8 timeframes:
 - Sources correct old bars. The store keeps the latest version, so it is point-in-time for *availability*, not for *later corrections*.
 - `6mo` gives two bars a year. It is background context only.
 
-## Module 2: chart evidence (planned)
+## Module 2: chart evidence
 
-- **Trend and structure.** Daily is the main timeframe, `5d` gives the bigger picture and `6h` the entry. Price against the 21 EMA, 50 SMA and 200 SMA, and the sequence of swing highs and lows.
-- **Patterns.** Bull flag, cup and handle, ascending triangle, double bottom, head and shoulders, breakdown retest, range. Each is defined in measurable terms, and reported with its stage (forming, breaking out, retesting) and how well it fits. No fit means "no clear pattern".
-- **Key levels.** Support and resistance from clustered swing points, with the number of touches.
-- **Momentum and volume.** RSI and divergence, MACD, volume on up days against down days, strength relative to QQQ and XLK.
-- **Regime.** Bull, Bear or Sideways from QQQ, SMH and XLE, using moving averages, drawdown and volatility.
-- **Swing points are the classic leak.** A swing high is only known after later bars confirm it, so each is dated by its confirmation.
+Reports facts and how they were measured. It does not grade. `python -m features NVDA` prints it, and `--as-of 2025-04-10` shows what was known on that day.
+
+| Part | How it is measured |
+| --- | --- |
+| Swing points | A turn counts once price closes 2 ATRs away from it. Each one carries the later bar that confirmed it |
+| Trend | Price, 21 EMA, 50 SMA and 200 SMA against each other, plus rising or falling swings. Six checks; three quarters must agree for Up or Down. Daily is the main view, `5d` the bigger picture, `6h` the entry |
+| Key levels | Swing points of the last two years, grouped within 0.75 ATR, with the number of touches |
+| Momentum | RSI 14 with divergence, MACD 12/26/9 |
+| Volume | Volume on up days against down days, and accumulation against distribution days, over 25 sessions |
+| Relative strength | Return minus that of QQQ and XLK over 21 and 63 sessions |
+| Regime | QQQ (counted double), SMH and XLE, each Bull, Bear or Sideways from its 200-day average, 50-day average and drawdown. A change must last 5 sessions to count |
+
+### Patterns
+
+Bull flag, cup and handle, ascending triangle, double bottom, head and shoulders, breakdown retest and range. Each has written limits on size, length and symmetry in ATRs, so the rules mean the same for a calm stock and a wild one. Each result has a stage, a trigger, a price that proves it wrong, a measured move, and whether the breakout had volume of at least 1.3 times normal. No match is reported as "no clear pattern". `fit` is how well the shape matches its definition, not a chance of success.
+
+**Patterns alone prove little.** The detector was run on ten stocks and ETFs, then on the same days shuffled into random order:
+
+| Share of days showing | Real prices | Shuffled |
+| --- | --- | --- |
+| Bull flag | 14.4% | 14.0% |
+| Cup and handle | 6.8% | 5.8% |
+| Double bottom | 5.5% | 5.5% |
+| Breakdown retest | 4.2% | 3.2% |
+| Ascending triangle | 4.2% | 6.1% |
+| Head and shoulders | 0.9% | 0.9% |
+| Range | 15.3% | 13.4% |
+
+Shapes appear by chance about as often as in real markets. So a pattern is used mainly to place the entry, stop and target, and must not lift a grade without support from trend, volume and the market. Whether they carry any extra information is for the track record in Module 4 to show.
+
+### Checks
+
+- Every result at a past bar is identical when later bars are removed or corrupted. A planted leak, using a swing before it was confirmed, must be caught.
+- Each pattern is tested on a hand-drawn example, through its stages, and against near-misses.
+- A stock split changes no conclusion.
 
 ## Module 3: research and grading (planned)
 
@@ -112,7 +141,7 @@ Each pillar scores from -100 (bearish) to +100 (bullish).
 
 | Pillar | Weight |
 | --- | --- |
-| Chart pattern and market structure | 40% |
+| Chart pattern and market structure (trend and levels first, pattern second) | 40% |
 | Momentum and volume | 25% |
 | Catalysts and risk events | 25% |
 | Risk-to-reward and execution | 10% |

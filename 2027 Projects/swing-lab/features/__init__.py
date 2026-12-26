@@ -1,1 +1,4 @@
-"""Regime, chart patterns, key levels, momentum and volume (Module 2, not built yet)."""
+"""Chart evidence: trend, patterns, key levels, momentum, volume and market regime.
+
+This layer reports facts and how they were measured. Turning them into a grade is a later step.
+"""
